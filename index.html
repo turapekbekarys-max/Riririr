@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BilimClass • OnePlus 15 Widget (4×2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            widget: {
+              bg: '#0B0B0D',
+              panel: '#121216',
+              elevated: '#19191F',
+              red: '#F50514',
+              gold: '#D6B87A',
+              border: '#1E1E24',
+              borderSubtle: 'rgba(255, 255, 255, 0.06)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #060608;
+      color: #F4F4F6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    .widget-card {
+      background: radial-gradient(125% 100% at 0% 0%, #131318 0%, #0B0B0D 65%, #09090B 100%);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #F50514;
+      margin-top: -5.5px;
+      box-shadow: 0 0 10px rgba(245, 5, 20, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-3 sm:p-5 pb-12 selection:bg-widget-red selection:text-white">
+
+  <!-- Main Container (OnePlus 15 Screen Width) -->
+  <div class="w-full max-w-[420px] flex flex-col gap-3">
+
+    <!-- Top Micro Status Bar -->
+    <div class="flex items-center justify-between px-1.5 text-[11px] font-mono text-zinc-400 select-none">
+      <div class="flex items-center gap-2">
+        <span id="topClockDisplay" class="text-zinc-200 font-semibold">08:00</span>
+        <span class="w-1 h-1 rounded-full bg-widget-red"></span>
+        <span id="topDateDisplay">Пт, 11 дек</span>
+        <span id="simBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9.5px] font-sans font-semibold">СИМУЛЯЦИЯ</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] font-sans font-semibold text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+          BilimClass
+        </span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         1. MAIN 4x2 WIDGET CARD (Dark AMOLED Two-Column Split)
+         ========================================================= -->
+    <div id="widgetCard" class="widget-card w-full rounded-[26px] border border-widget-border p-4 sm:p-[17px] relative overflow-hidden">
+
+      <div class="grid grid-cols-12 gap-2.5 items-stretch min-h-[186px]">
+
+        <!-- LEFT COLUMN (~54% -> 7 cols, flex-col justify-between) -->
+        <div class="col-span-7 flex flex-col justify-between pr-1 min-w-0">
+
+          <!-- Top Header: Room + Red Pill Badge + Subnote -->
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 leading-none">
+              <button onclick="openCurrentLessonEditor()" id="wRoomLabel" class="text-[11.5px] font-mono font-semibold text-widget-gold hover:underline text-left">
+                каб. —
+              </button>
+              <span id="wLessonBadge" class="px-1.5 py-[2px] rounded-md bg-widget-red/15 border border-widget-red/35 text-widget-red text-[9.5px] font-extrabold uppercase tracking-wide">
+                УРОК 1
+              </span>
+            </div>
+
+            <!-- Time / Break Context -->
+            <div id="wSubNote" class="mt-1 text-[10px] font-mono text-zinc-400 truncate">
+              08:00 — 08:45
+            </div>
+
+            <!-- Current Subject Title + Red Icon + Today's Grade Badge -->
+            <div onclick="openCurrentLessonEditor()" class="mt-2 cursor-pointer group">
+              <div class="flex items-start gap-2">
+                <div class="w-4 h-4 rounded-[4px] bg-widget-red/15 border border-widget-red/40 flex items-center justify-center shrink-0 mt-1 text-widget-red">
+                  <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h1 id="wCurrentSubject" class="text-[19px] sm:text-[21px] font-extrabold text-white leading-[1.12] tracking-tight break-words line-clamp-2 group-hover:text-zinc-200 transition">
+                      Қазақ тілі
+                    </h1>
+                    <!-- Today's Grade Badge if set -->
+                    <span id="wCurrentGradeBadge" class="hidden px-1.5 py-[1px] rounded-md font-mono text-[10.5px] font-bold leading-tight shrink-0">
+                      10/10
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Short Homework Snippet Underneath -->
+              <p id="wCurrentHwSnippet" class="mt-1.5 pl-6 text-[10.5px] text-zinc-400 leading-snug line-clamp-1">
+                53-54 бет қорытынды сабақ
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Circular Red Progress Ring + "Далее:" -->
+          <div class="mt-2.5 pt-1 flex items-center gap-2.5 min-w-0">
+            <!-- Circular Progress Bar -->
+            <div class="relative w-[42px] h-[42px] shrink-0 flex items-center justify-center">
+              <svg class="w-[42px] h-[42px]" viewBox="0 0 44 44">
+                <circle
+                  cx="22" cy="22" r="18"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.11)"
+                  stroke-width="3.6"
+                />
+                <circle
+                  id="wProgressCircle"
+                  class="progress-ring-circle"
+                  cx="22" cy="22" r="18"
+                  fill="none"
+                  stroke="#F50514"
+                  stroke-width="3.6"
+                  stroke-linecap="round"
+                  stroke-dasharray="113.097"
+                  stroke-dashoffset="28"
+                />
+              </svg>
+              <span id="wMinutesLeft" class="absolute font-mono text-[12.5px] font-bold text-white leading-none">
+                25
+              </span>
+            </div>
+
+            <!-- Next Lesson Info + Next Grade Badge -->
+            <div class="min-w-0 flex-1">
+              <div id="wNextTitle" class="text-[10px] text-zinc-400 font-medium leading-tight">
+                Далее:
+              </div>
+              <div class="flex items-center gap-1 mt-0.5 min-w-0">
+                <span id="wNextLessonText" class="text-[11px] font-semibold text-zinc-200 truncate">
+                  Информатика (—)
+                </span>
+                <span id="wNextGradeBadge" class="hidden px-1 py-[0.5px] rounded font-mono text-[9.5px] font-bold shrink-0">
+                  9
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN (~46% -> 5 cols, Compact Vertical Numbered List + Grade Pills) -->
+        <div class="col-span-5 border-l border-white/[0.06] pl-2.5 flex flex-col justify-center">
+          <div id="wLessonList" class="space-y-[3px]">
+            <!-- Populated dynamically: 1. Қазақ тілі (каб.) + Grade Pill -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================================================
+         2. COMPACT BILIMCLASS COMPANION SECTION BELOW WIDGET
+         ========================================================= -->
+    <div class="rounded-[24px] bg-widget-panel border border-widget-border p-3.5 space-y-3">
+
+      <!-- Day Selector Pills (Пн - Пт) + Friday Week A/B Toggle -->
+      <div class="flex items-center gap-2">
+        <div id="daySelector" class="grid grid-cols-5 gap-1 flex-1 bg-black/60 p-1 rounded-xl border border-white/[0.05]">
+          <!-- Пн Вт Ср Чт Пт -->
+        </div>
+
+        <button onclick="toggleFridayParity()" title="Переключить 8-й урок пятницы" class="px-2.5 py-1.5 rounded-xl bg-widget-elevated hover:bg-white/[0.08] border border-white/[0.07] text-left transition shrink-0">
+          <div class="text-[9px] text-zinc-400 leading-none">Пт 8-й</div>
+          <div id="ctrlFridayShort" class="text-[10.5px] font-semibold text-zinc-100 mt-0.5 leading-none">
+            Жеке қауіп.
+          </div>
+        </button>
+      </div>
+
+      <!-- Daily Grades Summary Strip + Time Simulation Toggle -->
+      <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl bg-black/50 border border-white/[0.05]">
+        <div class="flex items-center gap-3">
+          <div>
+            <div class="text-[9.5px] text-zinc-500 leading-none">Средний балл</div>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span id="summaryAvgGrade" class="font-mono text-[14px] font-bold text-emerald-400 leading-none">—</span>
+              <span class="text-[10px] font-mono text-zinc-500">/10</span>
+            </div>
+          </div>
+          <div class="w-[1px] h-6 bg-white/[0.07]"></div>
+          <div>
+            <div class="text-[9.5px] text-zinc-500 leading-none">Оценок за день</div>
+            <div id="summaryGradeCount" class="font-mono text-[13px] font-semibold text-zinc-200 mt-1 leading-none">
+              0 из 8
+            </div>
+          </div>
+        </div>
+
+        <!-- Time Simulation Toggle Button -->
+        <button onclick="toggleTimeMode()" class="px-2.5 py-1.5 rounded-xl bg-widget-elevated hover:bg-white/[0.08] border border-white/[0.07] flex items-center gap-1.5 transition">
+          <span id="ctrlTimeDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="ctrlTimeModeLabel" class="text-[10.5px] font-semibold text-zinc-200">Live</span>
+        </button>
+      </div>
+
+      <!-- Simulation Scrubber (Visible only when Simulation Mode is ON) -->
+      <div id="simPanel" class="hidden rounded-2xl bg-black/60 border border-amber-500/25 p-3 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-amber-300 font-medium">Предпросмотр времени</span>
+          <span id="simTimeReadout" class="font-mono font-bold text-white bg-white/[0.08] px-2 py-0.5 rounded-md">10:55</span>
+        </div>
+        <input
+          id="simSlider"
+          type="range"
+          min="470"
+          max="895"
+          value="655"
+          oninput="onSimSliderChange(this.value)"
+          class="w-full"
+        />
+        <div class="flex flex-wrap gap-1">
+          <button onclick="setSimMinutes(500)" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-mono text-zinc-300">08:20 (1 ур)</button>
+          <button onclick="setSimMinutes(692)" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-[10px] font-mono text-amber-300">11:32 (15м пер)</button>
+          <button onclick="setSimMinutes(815)" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-[10px] font-mono text-emerald-300">13:35 (7 ур 35м)</button>
+          <button onclick="setSimMinutes(855)" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-[10px] font-mono text-sky-300">14:15 (8 ур)</button>
+        </div>
+      </div>
+
+      <!-- BilimClass Daily Feed Header -->
+      <div class="flex items-center justify-between px-1 pt-0.5">
+        <div class="flex items-center gap-2">
+          <span id="feedDayTitle" class="text-[13px] font-bold text-white">Жұма • Кесте және бағалар</span>
+        </div>
+        <span class="text-[10px] text-zinc-500">Нажми на урок для оценки</span>
+      </div>
+
+      <!-- BilimClass Lesson Feed Cards -->
+      <div id="bilimFeedList" class="space-y-2">
+        <!-- Populated via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SLEEK BOTTOM-SHEET EDITOR (Grade 1-10 + Type + Room + HW)
+       ========================================================= -->
+  <div id="lessonSheetModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4" onclick="closeLessonSheet(event)">
+    <div class="w-full max-w-[420px] max-h-[90vh] flex flex-col rounded-t-[28px] sm:rounded-[28px] bg-[#131318] border-t sm:border border-widget-border p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+
+      <!-- Sheet Header -->
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
+            <span id="sheetMetaDay">Дүйсенбі • 1 урок</span>
+            <span>•</span>
+            <span id="sheetMetaTime">08:00 — 08:45</span>
+          </div>
+          <h2 id="sheetSubjectTitle" class="text-[16px] font-bold text-white leading-snug mt-1">
+            Қазақ тілі
+          </h2>
+        </div>
+        <button onclick="closeLessonSheet()" class="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4 pr-0.5">
+
+        <!-- 1. Grade Selector (1 to 10 BilimClass style + Clear) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-[11.5px] font-semibold text-zinc-300">Оценка (BilimClass 1–10)</label>
+            <button onclick="selectSheetGrade(null)" class="text-[11px] text-zinc-400 hover:text-widget-red transition">
+              Нет оценки (сбросить)
+            </button>
+          </div>
+
+          <div id="sheetGradeGrid" class="grid grid-cols-5 gap-1.5">
+            <!-- Buttons 1..10 rendered via JS -->
+          </div>
+
+          <!-- Assessment Type Pills (ФО / СОР / СОЧ / ДЗ) -->
+          <div class="flex items-center gap-1.5 mt-2.5">
+            <span class="text-[10.5px] text-zinc-500 mr-1">Тип:</span>
+            <button type="button" onclick="selectSheetGradeType('ФО')" data-gtype="ФО" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">ФО</button>
+            <button type="button" onclick="selectSheetGradeType('СОР')" data-gtype="СОР" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">СОР</button>
+            <button type="button" onclick="selectSheetGradeType('СОЧ')" data-gtype="СОЧ" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">СОЧ</button>
+            <button type="button" onclick="selectSheetGradeType('ДЗ')" data-gtype="ДЗ" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">ДЗ</button>
+            <button type="button" onclick="selectSheetGradeType('')" data-gtype="" class="gtype-btn px-2 py-1 rounded-lg text-[11px] font-medium border transition">Без метки</button>
+          </div>
+        </div>
+
+        <!-- 2. Classroom Number + Apply to All checkbox -->
+        <div class="p-3 rounded-2xl bg-black/45 border border-white/[0.06] space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <label for="sheetRoomInput" class="text-[12px] font-semibold text-zinc-200">Номер кабинета</label>
+            <input
+              id="sheetRoomInput"
+              type="text"
+              maxlength="12"
+              placeholder="Напр. 204"
+              class="w-28 px-3 py-1.5 rounded-xl bg-[#1B1B22] border border-white/[0.12] focus:border-widget-gold focus:outline-none text-center font-mono text-[13px] font-bold text-widget-gold placeholder:text-zinc-600"
+            />
+          </div>
+          <label class="flex items-center gap-2 text-[11px] text-zinc-400 cursor-pointer select-none">
+            <input id="sheetApplyAllRooms" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#F50514]" />
+            <span>Применить ко всем урокам этого предмета</span>
+          </label>
+        </div>
+
+        <!-- 3. Homework Text -->
+        <div>
+          <label for="sheetHwInput" class="block text-[11.5px] font-semibold text-zinc-300 mb-1.5">Домашнее задание</label>
+          <textarea
+            id="sheetHwInput"
+            rows="3"
+            placeholder="Введите домашнее задание..."
+            class="w-full p-3 rounded-2xl bg-black/50 border border-white/[0.1] focus:border-widget-red focus:outline-none text-[12.5px] text-zinc-100 placeholder:text-zinc-600 leading-relaxed resize-none"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <!-- Save Action -->
+      <div class="mt-4 pt-3 border-t border-white/[0.06] flex gap-2">
+        <button onclick="closeLessonSheet()" class="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-[12.5px] font-semibold text-zinc-300 transition">
+          Отмена
+        </button>
+        <button onclick="saveLessonSheet()" class="flex-[2] py-2.5 rounded-xl bg-widget-red hover:bg-red-600 text-[12.5px] font-bold text-white shadow-lg shadow-red-950/50 transition">
+          Сохранить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 1. BELL SCHEDULE (Exact timings from user rules):
+     * - Lesson 1: 08:00 - 08:45 (break 5m)
+     * - Lesson 2: 08:50 - 09:35 (break 15m)
+     * - Lesson 3: 09:50 - 10:35 (break 5m)
+     * - Lesson 4: 10:40 - 11:25
+     * - Break between 4 and 5: 15 minutes (11:25 - 11:40)
+     * - Lesson 5: 11:40 - 12:25 (break 5m)
+     * - Lesson 6: 12:30 - 13:15 (break 5m)
+     * - Lesson 7: 13:20 - 13:55 (35 minutes duration, ends at 13:55!) (break 5m)
+     * - Lesson 8: 14:00 - 14:45
+     */
+    const BELLS = [
+      { num: 1, start: '08:00', end: '08:45', duration: 45 },
+      { num: 2, start: '08:50', end: '09:35', duration: 45 },
+      { num: 3, start: '09:50', end: '10:35', duration: 45 },
+      { num: 4, start: '10:40', end: '11:25', duration: 45 },
+      { num: 5, start: '11:40', end: '12:25', duration: 45 },
+      { num: 6, start: '12:30', end: '13:15', duration: 45 },
+      { num: 7, start: '13:20', end: '13:55', duration: 35, isShort: true },
+      { num: 8, start: '14:00', end: '14:45', duration: 45 },
+    ];
+
+    /**
+     * 2. EXACT SUBJECTS & HOMEWORK FROM THE 5 
