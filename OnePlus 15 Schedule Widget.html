@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BilimClass • OnePlus 15 Widget (4×2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            widget: {
+              bg: '#0B0B0D',
+              panel: '#121216',
+              elevated: '#19191F',
+              red: '#F50514',
+              gold: '#D6B87A',
+              border: '#1E1E24',
+              borderSubtle: 'rgba(255, 255, 255, 0.06)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #060608;
+      color: #F4F4F6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    .widget-card {
+      background: radial-gradient(125% 100% at 0% 0%, #131318 0%, #0B0B0D 65%, #09090B 100%);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #F50514;
+      margin-top: -5.5px;
+      box-shadow: 0 0 10px rgba(245, 5, 20, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-3 sm:p-5 pb-12 selection:bg-widget-red selection:text-white">
+
+  <!-- Main Container (OnePlus 15 Screen Width) -->
+  <div class="w-full max-w-[420px] flex flex-col gap-3">
+
+    <!-- Top Micro Status Bar -->
+    <div class="flex items-center justify-between px-1.5 text-[11px] font-mono text-zinc-400 select-none">
+      <div class="flex items-center gap-2">
+        <span id="topClockDisplay" class="text-zinc-200 font-semibold">08:00</span>
+        <span class="w-1 h-1 rounded-full bg-widget-red"></span>
+        <span id="topDateDisplay">Пт, 11 дек</span>
+        <span id="simBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9.5px] font-sans font-semibold">СИМУЛЯЦИЯ</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] font-sans font-semibold text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+          BilimClass
+        </span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         1. MAIN 4x2 WIDGET CARD (Dark AMOLED Two-Column Split)
+         ========================================================= -->
+    <div id="widgetCard" class="widget-card w-full rounded-[26px] border border-widget-border p-4 sm:p-[17px] relative overflow-hidden">
+
+      <div class="grid grid-cols-12 gap-2.5 items-stretch min-h-[186px]">
+
+        <!-- LEFT COLUMN (~54% -> 7 cols, flex-col justify-between) -->
+        <div class="col-span-7 flex flex-col justify-between pr-1 min-w-0">
+
+          <!-- Top Header: Room + Red Pill Badge + Subnote -->
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 leading-none">
+              <button onclick="openCurrentLessonEditor()" id="wRoomLabel" class="text-[11.5px] font-mono font-semibold text-widget-gold hover:underline text-left">
+                каб. —
+              </button>
+              <span id="wLessonBadge" class="px-1.5 py-[2px] rounded-md bg-widget-red/15 border border-widget-red/35 text-widget-red text-[9.5px] font-extrabold uppercase tracking-wide">
+                УРОК 1
+              </span>
+            </div>
+
+            <!-- Time / Break Context -->
+            <div id="wSubNote" class="mt-1 text-[10px] font-mono text-zinc-400 truncate">
+              08:00 — 08:45
+            </div>
+
+            <!-- Current Subject Title + Red Icon + Today's Grade Badge -->
+            <div onclick="openCurrentLessonEditor()" class="mt-2 cursor-pointer group">
+              <div class="flex items-start gap-2">
+                <div class="w-4 h-4 rounded-[4px] bg-widget-red/15 border border-widget-red/40 flex items-center justify-center shrink-0 mt-1 text-widget-red">
+                  <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h1 id="wCurrentSubject" class="text-[19px] sm:text-[21px] font-extrabold text-white leading-[1.12] tracking-tight break-words line-clamp-2 group-hover:text-zinc-200 transition">
+                      Қазақ тілі
+                    </h1>
+                    <!-- Today's Grade Badge if set -->
+                    <span id="wCurrentGradeBadge" class="hidden px-1.5 py-[1px] rounded-md font-mono text-[10.5px] font-bold leading-tight shrink-0">
+                      10/10
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Short Homework Snippet Underneath -->
+              <p id="wCurrentHwSnippet" class="mt-1.5 pl-6 text-[10.5px] text-zinc-400 leading-snug line-clamp-1">
+                53-54 бет қорытынды сабақ
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Circular Red Progress Ring + "Далее:" -->
+          <div class="mt-2.5 pt-1 flex items-center gap-2.5 min-w-0">
+            <!-- Circular Progress Bar -->
+            <div class="relative w-[42px] h-[42px] shrink-0 flex items-center justify-center">
+              <svg class="w-[42px] h-[42px]" viewBox="0 0 44 44">
+                <circle
+                  cx="22" cy="22" r="18"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.11)"
+                  stroke-width="3.6"
+                />
+                <circle
+                  id="wProgressCircle"
+                  class="progress-ring-circle"
+                  cx="22" cy="22" r="18"
+                  fill="none"
+                  stroke="#F50514"
+                  stroke-width="3.6"
+                  stroke-linecap="round"
+                  stroke-dasharray="113.097"
+                  stroke-dashoffset="28"
+                />
+              </svg>
+              <span id="wMinutesLeft" class="absolute font-mono text-[12.5px] font-bold text-white leading-none">
+                25
+              </span>
+            </div>
+
+            <!-- Next Lesson Info + Next Grade Badge -->
+            <div class="min-w-0 flex-1">
+              <div id="wNextTitle" class="text-[10px] text-zinc-400 font-medium leading-tight">
+                Далее:
+              </div>
+              <div class="flex items-center gap-1 mt-0.5 min-w-0">
+                <span id="wNextLessonText" class="text-[11px] font-semibold text-zinc-200 truncate">
+                  Информатика (—)
+                </span>
+                <span id="wNextGradeBadge" class="hidden px-1 py-[0.5px] rounded font-mono text-[9.5px] font-bold shrink-0">
+                  9
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN (~46% -> 5 cols, Compact Vertical Numbered List + Grade Pills) -->
+        <div class="col-span-5 border-l border-white/[0.06] pl-2.5 flex flex-col justify-center">
+          <div id="wLessonList" class="space-y-[3px]">
+            <!-- Populated dynamically: 1. Қазақ тілі (каб.) + Grade Pill -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================================================
+         2. COMPACT BILIMCLASS COMPANION SECTION BELOW WIDGET
+         ========================================================= -->
+    <div class="rounded-[24px] bg-widget-panel border border-widget-border p-3.5 space-y-3">
+
+      <!-- Day Selector Pills (Пн - Пт) + Friday Week A/B Toggle -->
+      <div class="flex items-center gap-2">
+        <div id="daySelector" class="grid grid-cols-5 gap-1 flex-1 bg-black/60 p-1 rounded-xl border border-white/[0.05]">
+          <!-- Пн Вт Ср Чт Пт -->
+        </div>
+
+        <button onclick="toggleFridayParity()" title="Переключить 8-й урок пятницы" class="px-2.5 py-1.5 rounded-xl bg-widget-elevated hover:bg-white/[0.08] border border-white/[0.07] text-left transition shrink-0">
+          <div class="text-[9px] text-zinc-400 leading-none">Пт 8-й</div>
+          <div id="ctrlFridayShort" class="text-[10.5px] font-semibold text-zinc-100 mt-0.5 leading-none">
+            Жеке қауіп.
+          </div>
+        </button>
+      </div>
+
+      <!-- Daily Grades Summary Strip + Time Simulation Toggle -->
+      <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl bg-black/50 border border-white/[0.05]">
+        <div class="flex items-center gap-3">
+          <div>
+            <div class="text-[9.5px] text-zinc-500 leading-none">Средний балл</div>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span id="summaryAvgGrade" class="font-mono text-[14px] font-bold text-emerald-400 leading-none">—</span>
+              <span class="text-[10px] font-mono text-zinc-500">/10</span>
+            </div>
+          </div>
+          <div class="w-[1px] h-6 bg-white/[0.07]"></div>
+          <div>
+            <div class="text-[9.5px] text-zinc-500 leading-none">Оценок за день</div>
+            <div id="summaryGradeCount" class="font-mono text-[13px] font-semibold text-zinc-200 mt-1 leading-none">
+              0 из 8
+            </div>
+          </div>
+        </div>
+
+        <!-- Time Simulation Toggle Button -->
+        <button onclick="toggleTimeMode()" class="px-2.5 py-1.5 rounded-xl bg-widget-elevated hover:bg-white/[0.08] border border-white/[0.07] flex items-center gap-1.5 transition">
+          <span id="ctrlTimeDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="ctrlTimeModeLabel" class="text-[10.5px] font-semibold text-zinc-200">Live</span>
+        </button>
+      </div>
+
+      <!-- Simulation Scrubber (Visible only when Simulation Mode is ON) -->
+      <div id="simPanel" class="hidden rounded-2xl bg-black/60 border border-amber-500/25 p-3 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-amber-300 font-medium">Предпросмотр времени</span>
+          <span id="simTimeReadout" class="font-mono font-bold text-white bg-white/[0.08] px-2 py-0.5 rounded-md">10:55</span>
+        </div>
+        <input
+          id="simSlider"
+          type="range"
+          min="470"
+          max="895"
+          value="655"
+          oninput="onSimSliderChange(this.value)"
+          class="w-full"
+        />
+        <div class="flex flex-wrap gap-1">
+          <button onclick="setSimMinutes(500)" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-mono text-zinc-300">08:20 (1 ур)</button>
+          <button onclick="setSimMinutes(692)" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-[10px] font-mono text-amber-300">11:32 (15м пер)</button>
+          <button onclick="setSimMinutes(815)" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-[10px] font-mono text-emerald-300">13:35 (7 ур 35м)</button>
+          <button onclick="setSimMinutes(855)" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-[10px] font-mono text-sky-300">14:15 (8 ур)</button>
+        </div>
+      </div>
+
+      <!-- BilimClass Daily Feed Header -->
+      <div class="flex items-center justify-between px-1 pt-0.5">
+        <div class="flex items-center gap-2">
+          <span id="feedDayTitle" class="text-[13px] font-bold text-white">Жұма • Кесте және бағалар</span>
+        </div>
+        <span class="text-[10px] text-zinc-500">Нажми на урок для оценки</span>
+      </div>
+
+      <!-- BilimClass Lesson Feed Cards -->
+      <div id="bilimFeedList" class="space-y-2">
+        <!-- Populated via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SLEEK BOTTOM-SHEET EDITOR (Grade 1-10 + Type + Room + HW)
+       ========================================================= -->
+  <div id="lessonSheetModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4" onclick="closeLessonSheet(event)">
+    <div class="w-full max-w-[420px] max-h-[90vh] flex flex-col rounded-t-[28px] sm:rounded-[28px] bg-[#131318] border-t sm:border border-widget-border p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+
+      <!-- Sheet Header -->
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
+            <span id="sheetMetaDay">Дүйсенбі • 1 урок</span>
+            <span>•</span>
+            <span id="sheetMetaTime">08:00 — 08:45</span>
+          </div>
+          <h2 id="sheetSubjectTitle" class="text-[16px] font-bold text-white leading-snug mt-1">
+            Қазақ тілі
+          </h2>
+        </div>
+        <button onclick="closeLessonSheet()" class="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4 pr-0.5">
+
+        <!-- 1. Grade Selector (1 to 10 BilimClass style + Clear) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-[11.5px] font-semibold text-zinc-300">Оценка (BilimClass 1–10)</label>
+            <button onclick="selectSheetGrade(null)" class="text-[11px] text-zinc-400 hover:text-widget-red transition">
+              Нет оценки (сбросить)
+            </button>
+          </div>
+
+          <div id="sheetGradeGrid" class="grid grid-cols-5 gap-1.5">
+            <!-- Buttons 1..10 rendered via JS -->
+          </div>
+
+          <!-- Assessment Type Pills (ФО / СОР / СОЧ / ДЗ) -->
+          <div class="flex items-center gap-1.5 mt-2.5">
+            <span class="text-[10.5px] text-zinc-500 mr-1">Тип:</span>
+            <button type="button" onclick="selectSheetGradeType('ФО')" data-gtype="ФО" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">ФО</button>
+            <button type="button" onclick="selectSheetGradeType('СОР')" data-gtype="СОР" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">СОР</button>
+            <button type="button" onclick="selectSheetGradeType('СОЧ')" data-gtype="СОЧ" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">СОЧ</button>
+            <button type="button" onclick="selectSheetGradeType('ДЗ')" data-gtype="ДЗ" class="gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">ДЗ</button>
+            <button type="button" onclick="selectSheetGradeType('')" data-gtype="" class="gtype-btn px-2 py-1 rounded-lg text-[11px] font-medium border transition">Без метки</button>
+          </div>
+        </div>
+
+        <!-- 2. Classroom Number + Apply to All checkbox -->
+        <div class="p-3 rounded-2xl bg-black/45 border border-white/[0.06] space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <label for="sheetRoomInput" class="text-[12px] font-semibold text-zinc-200">Номер кабинета</label>
+            <input
+              id="sheetRoomInput"
+              type="text"
+              maxlength="12"
+              placeholder="Напр. 204"
+              class="w-28 px-3 py-1.5 rounded-xl bg-[#1B1B22] border border-white/[0.12] focus:border-widget-gold focus:outline-none text-center font-mono text-[13px] font-bold text-widget-gold placeholder:text-zinc-600"
+            />
+          </div>
+          <label class="flex items-center gap-2 text-[11px] text-zinc-400 cursor-pointer select-none">
+            <input id="sheetApplyAllRooms" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#F50514]" />
+            <span>Применить ко всем урокам этого предмета</span>
+          </label>
+        </div>
+
+        <!-- 3. Homework Text -->
+        <div>
+          <label for="sheetHwInput" class="block text-[11.5px] font-semibold text-zinc-300 mb-1.5">Домашнее задание</label>
+          <textarea
+            id="sheetHwInput"
+            rows="3"
+            placeholder="Введите домашнее задание..."
+            class="w-full p-3 rounded-2xl bg-black/50 border border-white/[0.1] focus:border-widget-red focus:outline-none text-[12.5px] text-zinc-100 placeholder:text-zinc-600 leading-relaxed resize-none"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <!-- Save Action -->
+      <div class="mt-4 pt-3 border-t border-white/[0.06] flex gap-2">
+        <button onclick="closeLessonSheet()" class="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-[12.5px] font-semibold text-zinc-300 transition">
+          Отмена
+        </button>
+        <button onclick="saveLessonSheet()" class="flex-[2] py-2.5 rounded-xl bg-widget-red hover:bg-red-600 text-[12.5px] font-bold text-white shadow-lg shadow-red-950/50 transition">
+          Сохранить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 1. BELL SCHEDULE (Exact timings from user rules):
+     * - Lesson 1: 08:00 - 08:45 (break 5m)
+     * - Lesson 2: 08:50 - 09:35 (break 15m)
+     * - Lesson 3: 09:50 - 10:35 (break 5m)
+     * - Lesson 4: 10:40 - 11:25
+     * - Break between 4 and 5: 15 minutes (11:25 - 11:40)
+     * - Lesson 5: 11:40 - 12:25 (break 5m)
+     * - Lesson 6: 12:30 - 13:15 (break 5m)
+     * - Lesson 7: 13:20 - 13:55 (35 minutes duration, ends at 13:55!) (break 5m)
+     * - Lesson 8: 14:00 - 14:45
+     */
+    const BELLS = [
+      { num: 1, start: '08:00', end: '08:45', duration: 45 },
+      { num: 2, start: '08:50', end: '09:35', duration: 45 },
+      { num: 3, start: '09:50', end: '10:35', duration: 45 },
+      { num: 4, start: '10:40', end: '11:25', duration: 45 },
+      { num: 5, start: '11:40', end: '12:25', duration: 45 },
+      { num: 6, start: '12:30', end: '13:15', duration: 45 },
+      { num: 7, start: '13:20', end: '13:55', duration: 35, isShort: true },
+      { num: 8, start: '14:00', end: '14:45', duration: 45 },
+    ];
+
+    /**
+     * 2. EXACT SUBJECTS & HOMEWORK FROM THE 5 BILIMCLASS SCREENSHOTS
+     */
+    const SCHEDULE = {
+      1: {
+        short: 'Пн',
+        kz: 'Дүйсенбі',
+        ru: 'Понедельник',
+        lessons: [
+          { num: 1, title: 'Қазақ тілі', listTitle: 'Қазақ тілі', defaultHw: '53-54 бет қорытынды сабақ' },
+          { num: 2, title: 'Информатика және жасанды интеллект', listTitle: 'Информатика', defaultHw: 'Логикалық элементтердің шартты белгілерін салып, олардың кіріс және шығыс мәндерін көрсету.' },
+          { num: 3, title: 'Физика', listTitle: 'Физика', defaultHw: 'Есептер шығару' },
+          { num: 4, title: 'Орыс тілі мен әдебиеті', listTitle: 'Орыс тілі', defaultHw: 'упр 134 + Лидер нации пересказ' },
+          { num: 5, title: 'Алгебра', listTitle: 'Алгебра', defaultHw: '№3.95-3.98' },
+          { num: 6, title: 'Алгебра (таңдау пәні)', listTitle: 'Алгебра (т)', defaultHw: '№25-28' },
+          { num: 7, title: 'Дене шынықтыру: спорттық ойындар', listTitle: 'Дене шын.', defaultHw: 'Жалпы дамыту жаттығулары' },
+          { num: 8, title: 'Жасанды интеллект және машиналық оқыту', listTitle: 'ЖИ и МО', defaultHw: 'Адам миы ақпаратты қалай қабылдап, өңдейді? Қысқаша түсіндір.' },
+        ]
+      },
+      2: {
+        short: 'Вт',
+        kz: 'Сейсенбі',
+        ru: 'Вторник',
+        lessons: [
+          { num: 1, title: 'Химия', listTitle: 'Химия', defaultHw: 'тақырыпты оқу, мазмұндау, тапсырмаларды орындау.' },
+          { num: 2, title: 'Дүниежүзі тарихы', listTitle: 'Дүн. тарих', defaultHw: '§14 мазмұндау' },
+          { num: 3, title: 'Қазақ әдебиеті', listTitle: 'Қазақ әдеб.', defaultHw: '112-113 бет мазм' },
+          { num: 4, title: 'Геометрия', listTitle: 'Геометрия', defaultHw: '№1.96-1.99' },
+          { num: 5, title: 'Дене шынықтыру', listTitle: 'Дене шын.', defaultHw: 'Жалпы дамыту жаттығулары' },
+          { num: 6, title: 'Физика', listTitle: 'Физика', defaultHw: '107 бет, бақылау сұрақтары' },
+          { num: 7, title: 'Физика (таңдау пәні)', listTitle: 'Физика (т)', defaultHw: 'Есептер шығару' },
+          { num: 8, title: 'Жасанды интеллект және машиналық оқыту', listTitle: 'ЖИ и МО', defaultHw: 'Жасанды нейрондық желі мен адам нейронының байланысын түсіндір.' },
+        ]
+      },
+      3: {
+        short: 'Ср',
+        kz: 'Сәрсенбі',
+        ru: 'Среда',
+        lessons: [
+          { num: 1, title: 'Қазақ тілі', listTitle: 'Қазақ тілі', defaultHw: 'Бала- басты байлығымыз эссе жазу, ереже жаттау' },
+          { num: 2, title: 'Қазақстан тарихы', listTitle: 'Қаз. тарихы', defaultHw: 'жазбаша тапсырманы аяқтау' },
+          { num: 3, title: 'Биология', listTitle: 'Биология', defaultHw: 'тапсырма' },
+          { num: 4, title: 'Шетел тілі (Ағылшын тілі)', listTitle: 'Ағылшын тілі', defaultHw: 'ex 4 p 48' },
+          { num: 5, title: 'Алгебра', listTitle: 'Алгебра', defaultHw: '№106-107' },
+          { num: 6, title: 'География таңдау', listTitle: 'Геогр. (т)', defaultHw: 'Үй тапсырмасы жоқ' },
+          { num: 7, title: 'Химия бойынша есептер шешуді үйрену', listTitle: 'Химия (есеп)', defaultHw: 'тақырыпты оқу, мазмұндау, тапсырмаларды орындау.' },
+          { num: 8, title: 'Математикалық сауаттылық-функционалдық сауаттылық көрсеткіші', listTitle: 'Матем. сауат.', defaultHw: '№68-72' },
+        ]
+      },
+      4: {
+        short: 'Чт',
+        kz: 'Бейсенбі',
+        ru: 'Четверг',
+        lessons: [
+          { num: 1, title: 'Құқық негіздері', listTitle: 'Құқық негіз.', defaultHw: '§12 мазмұндау' },
+          { num: 2, title: 'Шетел тілі (Ағылшын тілі)', listTitle: 'Ағылшын тілі', defaultHw: 'sb p 31' },
+          { num: 3, title: 'Орыс тілі мен әдебиеті', listTitle: 'Орыс тілі', defaultHw: 'биог. А.Кекильбаева пересказ' },
+          { num: 4, title: 'География', listTitle: 'География', defaultHw: 'Үй тапсырмасы жоқ' },
+          { num: 5, title: 'Алгебра', listTitle: 'Алгебра', defaultHw: '№108-109' },
+          { num: 6, title: 'Дене шынықтыру', listTitle: 'Дене шын.', defaultHw: 'Жалпы дамыту жаттығулары' },
+          { num: 7, title: 'Экологиялық туризм: табиғатты қорғау жолы', listTitle: 'Экол. туризм', defaultHw: 'Үй тапсырмасы жоқ' },
+          { num: 8, title: 'Математикалық сауаттылық-функционалдық сауаттылық көрсеткіші', listTitle: 'Матем. сауат.', defaultHw: '№75-80' },
+        ]
+      },
+      5: {
+        short: 'Пт',
+        kz: 'Жұма',
+        ru: 'Пятница',
+        lessons: [
+          { num: 1, title: 'Көркем еңбек', listTitle: 'Көркем еңбек', defaultHw: '38-41стр' },
+          { num: 2, title: 'Қазақстан тарихы', listTitle: 'Қаз. тарихы', defaultHw: '§26 мазмұндау, ә топ бойынша қосымша ақпарат табу' },
+          { num: 3, title: 'Орыс тілі мен әдебиеті', listTitle: 'Орыс тілі', defaultHw: 'стр 132 - 133 пересказ' },
+          { num: 4, title: 'Қазақ әдебиеті', listTitle: 'Қазақ әдеб.', defaultHw: '115-119бет мазм' },
+          { num: 5, title: 'Химия', listTitle: 'Химия', defaultHw: 'тақырыпты оқу, мазмұндау, тапсырмаларды орындау.' },
+          { num: 6, title: 'Биология', listTitle: 'Биология', defaultHw: 'тапсырма' },
+          { num: 7, title: 'Шетел тілі (Ағылшын тілі)', listTitle: 'Ағылшын тілі', defaultHw: 'sb p 32' },
+          {
+            num: 8,
+            isAlternating: true,
+            titleA: 'Жеке қауіпсіздік',
+            listTitleA: 'Жеке қауіпс.',
+            titleB: 'Заң мен тәртіп',
+            listTitleB: 'Заң мен тәртіп',
+            defaultHw: 'Қайталау'
+          },
+        ]
+      }
+    };
+
+    // Application State
+    let selectedDay = 5; // Default to Friday Dec 11 if weekday, resolved on load
+    let fridayParity = null; // null = auto weekly alternation ('A' on week of Dec 11, 2026 -> 'Жеке қауіпсіздік')
+    let isSimulation = false;
+    let simMinutes = 655; // 10:55 default preview
+
+    // Persisted User Maps: key = `${day}-${num}`
+    let roomsMap = {};
+    let hwMap = {};
+    let gradesMap = {}; // { score: 1..10, type: 'ФО'|'СОР'|'СОЧ'|'ДЗ'|'' }
+
+    // Bottom Sheet Editing State
+    let editingDay = 1;
+    let editingNum = 1;
+    let draftScore = null;
+    let draftType = 'ФО';
+
+    const STORAGE_KEY = 'bilimclass_op15_widget_v2';
+    const CIRCUMFERENCE = 2 * Math.PI * 18; // r=18 -> 113.097
+
+    /**
+     * Weekly Friday Parity Anchor:
+     * Week of Monday Dec 7 – Sunday Dec 13, 2026 (including Friday Dec 11, 2026) -> 'A' ("Жеке қауіпсіздік")
+     * Next week Dec 14 – Dec 20, 2026 -> 'B' ("Заң мен тәртіп")
+     */
+    function getAutoFridayParity(date = new Date()) {
+      const anchorMonday = new Date(2026, 11, 7, 0, 0, 0); // Dec 7, 2026 (Monday of Dec 11 week)
+      const curr = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0);
+      const weekDiff = Math.floor((curr - anchorMonday) / (7 * 24 * 60 * 60 * 1000));
+      return Math.abs(weekDiff % 2) === 0 ? 'A' : 'B';
+    }
+
+    function getActiveFridayParity() {
+      return fridayParity || getAutoFridayParity();
+    }
+
+    /**
+     * Grade Color Styling (BilimClass 10-point scale)
+     * 8-10: Emerald green
+     * 5-7:  Amber
+     * 1-4:  Red
+     */
+    function getGradeBadgeClasses(score) {
+      if (score >= 8) {
+        return 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35';
+      }
+      if (score >= 5) {
+        return 'bg-amber-500/20 text-amber-300 border border-amber-500/35';
+      }
+      return 'bg-red-500/20 text-red-400 border border-red-500/35';
+    }
+
+    function getGradeSolidClasses(score) {
+      if (score >= 8) {
+        return 'bg-emerald-500 text-black border-emerald-400 shadow-emerald-950/50';
+      }
+      if (score >= 5) {
+        return 'bg-amber-400 text-black border-amber-300 shadow-amber-950/50';
+      }
+      return 'bg-widget-red text-white border-red-400 shadow-red-950/50';
+    }
+
+    function resolveLesson(day, raw) {
+      const bell = BELLS.find(b => b.num === raw.num);
+      const parity = getActiveFridayParity();
+      const title = raw.isAlternating ? (parity === 'A' ? raw.titleA : raw.titleB) : raw.title;
+      const listTitle = raw.isAlternating ? (parity === 'A' ? raw.listTitleA : raw.listTitleB) : raw.listTitle;
+      const key = `${day}-${raw.num}`;
+
+      return {
+        ...raw,
+        title,
+        listTitle,
+        room: roomsMap[key] || '',
+        hw: hwMap[key] !== undefined ? hwMap[key] : raw.defaultHw,
+        grade: gradesMap[key] || null,
+        start: bell.start,
+        end: bell.end,
+        duration: bell.duration,
+        isShort: !!bell.isShort
+      };
+    }
+
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function fromMin(totalMin) {
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.roomsMap) roomsMap = parsed.roomsMap;
+          if (parsed.hwMap) hwMap = parsed.hwMap;
+          if (parsed.gradesMap) gradesMap = parsed.gradesMap;
+          if (parsed.fridayParity === 'A' || parsed.fridayParity === 'B') {
+            fridayParity = parsed.fridayParity;
+          }
+        }
+      } catch (e) {
+        console.warn('Storage load failed', e);
+      }
+
+      const d = new Date().getDay();
+      selectedDay = (d >= 1 && d <= 5) ? d : 1;
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          roomsMap,
+          hwMap,
+          gradesMap,
+          fridayParity
+        }));
+      } catch (e) {
+        console.warn('Storage save failed', e);
+      }
+    }
+
+    function getCurrentMinutes() {
+      if (isSimulation) return simMinutes;
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function setProgressRing(fractionRemaining) {
+      const circle = document.getElementById('wProgressCircle');
+      const clamped = Math.max(0, Math.min(1, fractionRemaining));
+      const offset = CIRCUMFERENCE * (1 - clamped);
+      circle.style.strokeDasharray = `${CIRCUMFERENCE}`;
+      circle.style.strokeDashoffset = `${offset}`;
+    }
+
+    /**
+     * RENDER 1: MAIN 4x2 WIDGET CARD
+     */
+    let currentWidgetTargetNum = 1;
+
+    function renderWidget() {
+      const now = new Date();
+      const nowMin = getCurrentMinutes();
+      const todayJs = now.getDay();
+      const isTodayView = (selectedDay === todayJs) || isSimulation;
+
+      // Top micro clock
+      document.getElementById('topClockDisplay').textContent = isSimulation
+        ? fromMin(nowMin)
+        : `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const months = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+      const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      document.getElementById('topDateDisplay').textContent = isSimulation
+        ? `${SCHEDULE[selectedDay].kz} (симуляция)`
+        : `${days[todayJs]}, ${now.getDate()} ${months[now.getMonth()]}`;
+
+      const dayLessons = SCHEDULE[selectedDay].lessons.map(l => resolveLesson(selectedDay, l));
+
+      let activeLessonNum = null;
+      let focusLesson = dayLessons[0];
+      let nextLesson = dayLessons[1] || null;
+      let statusRoom = 'каб. —';
+      let statusBadge = 'УРОК 1';
+      let statusSubNote = '';
+      let mainTitle = dayLessons[0].title;
+      let mainHw = dayLessons[0].hw;
+      let mainGrade = dayLessons[0].grade;
+      let ringMinutes = 45;
+      let ringFraction = 1;
+      let nextHeader = 'Далее:';
+      let nextText = nextLesson ? `${nextLesson.listTitle} (${nextLesson.room || '—'})` : 'Конец дня';
+      let nextGrade = nextLesson ? nextLesson.grade : null;
+
+      if (isTodayView) {
+        const firstStart = toMin(dayLessons[0].start);
+        const lastEnd = toMin(dayLessons[dayLessons.length - 1].end);
+
+        if (nowMin < firstStart) {
+          const first = dayLessons[0];
+          const diff = firstStart - nowMin;
+          activeLessonNum = 1;
+          focusLesson = first;
+          nextLesson = dayLessons[1];
+          statusRoom = first.room ? `каб. ${first.room}` : 'каб. —';
+          statusBadge = 'ДО 1 УРОКА';
+          statusSubNote = `Начало в ${first.start} • ${SCHEDULE[selectedDay].kz}`;
+          mainTitle = first.title;
+          mainHw = first.hw;
+          mainGrade = first.grade;
+          ringMinutes = diff;
+          ringFraction = Math.max(0.08, 1 - Math.min(diff, 60) / 60);
+          nextHeader = 'Затем:';
+          nextText = nextLesson ? `${nextLesson.listTitle} (${nextLesson.room || '—'})` : '—';
+          nextGrade = nextLesson ? nextLesson.grade : null;
+        } else if (nowMin >= lastEnd) {
+          activeLessonNum = null;
+          focusLesson = dayLessons[dayLessons.length - 1];
+          statusRoom = '14:45';
+          statusBadge = 'УРОКИ ОКОНЧЕНЫ';
+          statusSubNote = `${SCHEDULE[selectedDay].kz} • Все уроки завершены`;
+          mainTitle = 'Уроки окончены';
+          mainHw = 'Нажми на любой урок справа, чтобы выставить оценки';
+          mainGrade = null;
+          ringMinutes = '✓';
+          ringFraction = 1;
+          nextHeader = 'Следующий день:';
+          const nextDay = selectedDay === 5 ? 1 : selectedDay + 1;
+          const nextDayFirst = resolveLesson(nextDay, SCHEDULE[nextDay].lessons[0]);
+          nextText = `${SCHEDULE[nextDay].short}: ${nextDayFirst.listTitle}`;
+          nextGrade = nextDayFirst.grade;
+        } else {
+          for (let i = 0; i < dayLessons.length; i++) {
+            const cur = dayLessons[i];
+            const s = toMin(cur.start);
+            const e = toMin(cur.end);
+
+            if (nowMin >= s && nowMin < e) {
+              const left = e - nowMin;
+              const next = dayLessons[i + 1] || null;
+              activeLessonNum = cur.num;
+              focusLesson = cur;
+              nextLesson = next;
+              statusRoom = cur.room ? `каб. ${cur.room}` : 'каб. —';
+              statusBadge = `УРОК ${cur.num}`;
+              statusSubNote = cur.isShort
+                ? `${cur.start} — ${cur.end} • 35 мин`
+                : `${cur.start} — ${cur.end}`;
+              mainTitle = cur.title;
+              mainHw = cur.hw;
+              mainGrade = cur.grade;
+              ringMinutes = left;
+              ringFraction = left / cur.duration;
+              nextHeader = 'Далее:';
+              nextText = next
+                ? `${next.listTitle} (${next.room || '—'})`
+                : 'Конец уроков (14:45)';
+              nextGrade = next ? next.grade : null;
+              break;
+            }
+
+            const next = dayLessons[i + 1];
+            if (next) {
+              const nextS = toMin(next.start);
+              if (nowMin >= e && nowMin < nextS) {
+                const totalBreak = nextS - e;
+                const breakLeft = nextS - nowMin;
+                activeLessonNum = next.num;
+                focusLesson = next;
+                nextLesson = dayLessons[i + 2] || null;
+                statusRoom = next.room ? `каб. ${next.room}` : 'каб. —';
+                statusBadge = 'ПЕРЕМЕНА';
+                statusSubNote = totalBreak === 15
+                  ? `15 мин перемена • ${cur.end}–${next.start}`
+                  : `${totalBreak} мин перемена • ${cur.end}–${next.start}`;
+                mainTitle = next.title;
+                mainHw = next.hw;
+                mainGrade = next.grade;
+                ringMinutes = breakLeft;
+                ringFraction = breakLeft / totalBreak;
+                nextHeader = `Следующий (${next.num} ур):`;
+                nextText = `${next.listTitle} • в ${next.start}`;
+                nextGrade = next.grade;
+                break;
+              }
+            }
+          }
+        }
+      } else {
+        // Viewing another day of the week
+        const first = dayLessons[0];
+        const second = dayLessons[1];
+        activeLessonNum = null;
+        focusLesson = first;
+        statusRoom = first.room ? `каб. ${first.room}` : 'каб. —';
+        statusBadge = `${SCHEDULE[selectedDay].short.toUpperCase()} • УРОК 1`;
+        statusSubNote = `${SCHEDULE[selectedDay].kz} • 08:00–14:45`;
+        mainTitle = first.title;
+        mainHw = first.hw;
+        mainGrade = first.grade;
+        ringMinutes = 45;
+        ringFraction = 1;
+        nextHeader = 'Далее (2 ур):';
+        nextText = second ? `${second.listTitle} (${second.room || '—'})` : '—';
+        nextGrade = second ? second.grade : null;
+      }
+
+      currentWidgetTargetNum = focusLesson ? focusLesson.num : 1;
+
+      // Update Left Column
+      document.getElementById('wRoomLabel').textContent = statusRoom;
+      document.getElementById('wLessonBadge').textContent = statusBadge;
+      document.getElementById('wSubNote').textContent = statusSubNote;
+      document.getElementById('wCurrentSubject').textContent = mainTitle;
+      document.getElementById('wCurrentHwSnippet').textContent = mainHw || 'Үй тапсырмасы жоқ';
+      document.getElementById('wMinutesLeft').textContent = ringMinutes;
+      document.getElementById('wNextTitle').textContent = nextHeader;
+      document.getElementById('wNextLessonText').textContent = nextText;
+      setProgressRing(ringFraction);
+
+      // Current Grade Badge on Left Column
+      const curGradeEl = document.getElementById('wCurrentGradeBadge');
+      if (mainGrade && mainGrade.score) {
+        curGradeEl.className = `px-1.5 py-[1px] rounded-md font-mono text-[10.5px] font-bold leading-tight shrink-0 ${getGradeBadgeClasses(mainGrade.score)}`;
+        curGradeEl.textContent = `${mainGrade.score}/10`;
+        curGradeEl.classList.remove('hidden');
+      } else {
+        curGradeEl.classList.add('hidden');
+      }
+
+      // Next Grade Badge on Left Column
+      const nextGradeEl = document.getElementById('wNextGradeBadge');
+      if (nextGrade && nextGrade.score) {
+        nextGradeEl.className = `px-1 py-[0.5px] rounded font-mono text-[9.5px] font-bold shrink-0 ${getGradeBadgeClasses(nextGrade.score)}`;
+        nextGradeEl.textContent = `${nextGrade.score}`;
+        nextGradeEl.classList.remove('hidden');
+      } else {
+        nextGradeEl.classList.add('hidden');
+      }
+
+      // Update Right Column Compact Numbered List + Crisp Colored Grade Pills
+      const listContainer = document.getElementById('wLessonList');
+      listContainer.innerHTML = '';
+
+      dayLessons.forEach((l) => {
+        const lEnd = toMin(l.end);
+        const isCurrent = activeLessonNum === l.num;
+        const isPast = isTodayView && !isCurrent && nowMin >= lEnd;
+
+        const row = document.createElement('div');
+        row.onclick = () => openLessonSheet(selectedDay, l.num);
+
+        // Colors per spec: Past dimmed (#5A5A66), Active bold bright red (#FF2A36), Upcoming light gray (#D1D1D6)
+        const textColorStyle = isCurrent
+          ? 'color: #FF2A36; font-weight: 700;'
+          : isPast
+            ? 'color: #5A5A66; font-weight: 400;'
+            : 'color: #D1D1D6; font-weight: 500;';
+
+        row.className = 'cursor-pointer flex items-center justify-between gap-1 text-[10.8px] leading-[1.34] rounded px-1 -mx-1 hover:bg-white/[0.05] transition';
+        row.setAttribute('style', textColorStyle);
+
+        const roomStr = l.room ? ` (${escapeHtml(l.room)})` : '';
+        const gradePillHtml = (l.grade && l.grade.score)
+          ? `<span class="px-1 py-[0.5px] rounded font-mono text-[9px] font-bold leading-none shrink-0 ${getGradeBadgeClasses(l.grade.score)}">${l.grade.score}</span>`
+          : '';
+
+        row.innerHTML = `
+          <span class="truncate">
+            <span class="font-mono text-[9.5px] opacity-75">${l.num}.</span>
+            ${escapeHtml(l.listTitle)}<span class="font-mono text-[9.5px] opacity-70">${roomStr}</span>
+          </span>
+          ${gradePillHtml}
+        `;
+        listContainer.appendChild(row);
+      });
+    }
+
+    /**
+     * RENDER 2: COMPACT BILIMCLASS COMPANION SECTION BELOW WIDGET
+     */
+    function renderCompanionSection() {
+      // 1. Day Selector Pills
+      const daySel = document.getElementById('daySelector');
+      const todayJs = new Date().getDay();
+      daySel.innerHTML = '';
+
+      for (let d = 1; d <= 5; d++) {
+        const isSel = d === selectedDay;
+        const isToday = d === todayJs;
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+          selectedDay = d;
+          renderAll();
+        };
+        btn.className = `py-1.5 rounded-lg text-[11.5px] font-semibold transition flex items-center justify-center gap-1 ${
+          isSel
+            ? 'bg-widget-red text-white shadow'
+            : 'text-zinc-400 hover:text-zinc-200'
+        }`;
+        btn.innerHTML = `
+          <span>${SCHEDULE[d].short}</span>
+          ${isToday ? `<span class="w-1 h-1 rounded-full ${isSel ? 'bg-white' : 'bg-widget-red'}"></span>` : ''}
+        `;
+        daySel.appendChild(btn);
+      }
+
+      // 2. Friday Parity Pill
+      const parity = getActiveFridayParity();
+      document.getElementById('ctrlFridayShort').textContent =
+        parity === 'A' ? 'Жеке қауіп.' : 'Заң мен тәрт.';
+
+      // 3. Daily Grades Summary Strip
+      const dayLessons = SCHEDULE[selectedDay].lessons.map(l => resolveLesson(selectedDay, l));
+      const graded = dayLessons.filter(l => l.grade && l.grade.score);
+      const avgEl = document.getElementById('summaryAvgGrade');
+      const countEl = document.getElementById('summaryGradeCount');
+
+      countEl.textContent = `${graded.length} из ${dayLessons.length}`;
+      if (graded.length > 0) {
+        const sum = graded.reduce((acc, item) => acc + Number(item.grade.score), 0);
+        const avg = (sum / graded.length).toFixed(1);
+        avgEl.textContent = avg;
+        avgEl.className = `font-mono text-[14px] font-bold leading-none ${
+          avg >= 8 ? 'text-emerald-400' : avg >= 5 ? 'text-amber-300' : 'text-red-400'
+        }`;
+      } else {
+        avgEl.textContent = '—';
+        avgEl.className = 'font-mono text-[14px] font-bold text-zinc-500 leading-none';
+      }
+
+      // 4. Simulation Mode Bar
+      const simBadge = document.getElementById('simBadge');
+      const simPanel = document.getElementById('simPanel');
+      const timeLabel = document.getElementById('ctrlTimeModeLabel');
+      const timeDot = document.getElementById('ctrlTimeDot');
+
+      if (isSimulation) {
+        simBadge.classList.remove('hidden');
+        simPanel.classList.remove('hidden');
+        timeLabel.textContent = fromMin(simMinutes);
+        timeDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        document.getElementById('simTimeReadout').textContent = fromMin(simMinutes);
+        document.getElementById('simSlider').value = simMinutes;
+      } else {
+        simBadge.classList.add('hidden');
+        simPanel.classList.add('hidden');
+        timeLabel.textContent = 'Live';
+        timeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      }
+
+      // 5. BilimClass Daily Feed Cards
+      document.getElementById('feedDayTitle').textContent = `${SCHEDULE[selectedDay].kz} • Кесте және бағалар`;
+      const feedEl = document.getElementById('bilimFeedList');
+      feedEl.innerHTML = '';
+
+      dayLessons.forEach((l) => {
+        // Insert 15-min break indicator pill between 4 and 5
+        if (l.num === 5) {
+          const breakBanner = document.createElement('div');
+          breakBanner.className = 'flex items-center justify-center gap-2 py-1 text-[10.5px] font-mono text-amber-300/80';
+          breakBanner.innerHTML = `
+            <span class="h-[1px] flex-1 bg-amber-500/20"></span>
+            <span>Үзіліс 15 мин (11:25 — 11:40)</span>
+            <span class="h-[1px] flex-1 bg-amber-500/20"></span>
+          `;
+          feedEl.appendChild(breakBanner);
+        }
+
+        const card = document.createElement('div');
+        card.onclick = () => openLessonSheet(selectedDay, l.num);
+        card.className = 'cursor-pointer rounded-2xl bg-black/55 hover:bg-white/[0.04] border border-white/[0.06] p-3 transition flex items-start justify-between gap-2.5';
+
+        const gradeAreaHtml = (l.grade && l.grade.score)
+          ? `
+            <div class="flex flex-col items-end shrink-0">
+              <span class="px-2 py-1 rounded-lg font-mono text-[12px] font-extrabold leading-none ${getGradeBadgeClasses(l.grade.score)}">
+                ${l.grade.score}/10
+              </span>
+              ${l.grade.type ? `<span class="mt-1 text-[9.5px] font-mono font-semibold text-zinc-400">${escapeHtml(l.grade.type)}</span>` : ''}
+            </div>
+          `
+          : `
+            <span class="px-2 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-[10.5px] font-medium text-zinc-500 hover:text-zinc-300 shrink-0">
+              + Баға
+            </span>
+          `;
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-[11px] font-bold text-zinc-400">${l.num}.</span>
+              <span class="text-[13px] font-bold text-zinc-100 leading-snug">${escapeHtml(l.title)}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-[10.5px] font-mono">
+              <span class="text-zinc-400">${l.start} — ${l.end}</span>
+              ${l.isShort ? `<span class="px-1.5 py-[0.5px] rounded bg-amber-500/15 text-amber-300 text-[9.5px]">35 мин</span>` : ''}
+              ${l.room
+                ? `<span class="text-widget-gold font-semibold">каб. ${escapeHtml(l.room)}</span>`
+                : `<span class="text-zinc-600">каб. —</span>`
+              }
+            </div>
+
+            <p class="mt-1.5 text-[11.5px] text-zinc-400 leading-snug">
+              ${escapeHtml(l.hw)}
+            </p>
+          </div>
+
+          ${gradeAreaHtml}
+        `;
+
+        feedEl.appendChild(card);
+      });
+    }
+
+    /**
+     * BOTTOM-SHEET EDITOR LOGIC
+     */
+    function openCurrentLessonEditor() {
+      openLessonSheet(selectedDay, currentWidgetTargetNum);
+    }
+
+    function openLessonSheet(day, num) {
+      editingDay = day;
+      editingNum = num;
+      const lesson = resolveLesson(day, SCHEDULE[day].lessons.find(x => x.num === num));
+
+      document.getElementById('sheetMetaDay').textContent = `${SCHEDULE[day].kz} • ${num} урок`;
+      document.getElementById('sheetMetaTime').textContent = `${lesson.start} — ${lesson.end}`;
+      document.getElementById('sheetSubjectTitle').textContent = lesson.title;
+      document.getElementById('sheetRoomInput').value = lesson.room || '';
+      document.getElementById('sheetHwInput').value = lesson.hw || '';
+
+      draftScore = lesson.grade ? lesson.grade.score : null;
+      draftType = lesson.grade && lesson.grade.type !== undefined ? lesson.grade.type : 'ФО';
+
+      renderSheetGradeButtons();
+      renderSheetTypeButtons();
+
+      const modal = document.getElementById('lessonSheetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLessonSheet() {
+      const modal = document.getElementById('lessonSheetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectSheetGrade(score) {
+      draftScore = score;
+      renderSheetGradeButtons();
+    }
+
+    function selectSheetGradeType(type) {
+      draftType = type;
+      renderSheetTypeButtons();
+    }
+
+    function renderSheetGradeButtons() {
+      const grid = document.getElementById('sheetGradeGrid');
+      grid.innerHTML = '';
+
+      for (let s = 1; s <= 10; s++) {
+        const isSelected = draftScore === s;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectSheetGrade(s);
+        btn.className = `py-2 rounded-xl font-mono text-[13.5px] font-extrabold border transition ${
+          isSelected
+            ? `${getGradeSolidClasses(s)} scale-[1.03] shadow-lg`
+            : 'bg-black/50 border-white/[0.08] text-zinc-300 hover:bg-white/[0.08]'
+        }`;
+        btn.textContent = s;
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderSheetTypeButtons() {
+      document.querySelectorAll('.gtype-btn').forEach((btn) => {
+        const val = btn.getAttribute('data-gtype');
+        const active = val === draftType;
+        btn.className = `gtype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+          active
+            ? 'bg-white text-black border-white'
+            : 'bg-black/40 text-zinc-400 border-white/[0.08] hover:text-zinc-200'
+        }`;
+      });
+    }
+
+    function saveLessonSheet() {
+      const key = `${editingDay}-${editingNum}`;
+      const newRoom = document.getElementById('sheetRoomInput').value.trim();
+      const applyAllRooms = document.getElementById('sheetApplyAllRooms').checked;
+      const newHw = document.getElementById('sheetHwInput').value.trim();
+
+      const targetLesson = resolveLesson(editingDay, SCHEDULE[editingDay].lessons.find(x => x.num === editingNum));
+
+      // 1. Save Grade
+      if (draftScore !== null && draftScore >= 1 && draftScore <= 10) {
+        gradesMap[key] = { score: draftScore, type: draftType };
+      } else {
+        delete gradesMap[key];
+      }
+
+      // 2. Save Room (with optional sync across same subject)
+      if (applyAllRooms) {
+        for (let d = 1; d <= 5; d++) {
+          SCHEDULE[d].lessons.forEach((raw) => {
+            const resolved = resolveLesson(d, raw);
+            if (resolved.title === targetLesson.title) {
+              const k = `${d}-${raw.num}`;
+              if (newRoom) roomsMap[k] = newRoom;
+              else delete roomsMap[k];
+            }
+          });
+        }
+      } else {
+        if (newRoom) roomsMap[key] = newRoom;
+        else delete roomsMap[key];
+      }
+
+      // 3. Save Homework
+      hwMap[key] = newHw || 'Үй тапсырмасы жоқ';
+
+      saveStorage();
+      closeLessonSheet();
+      renderAll();
+    }
+
+    /**
+     * CONTROLS HANDLERS
+     */
+    function toggleFridayParity() {
+      const curr = getActiveFridayParity();
+      fridayParity = curr === 'A' ? 'B' : 'A';
+      saveStorage();
+      renderAll();
+    }
+
+    function toggleTimeMode() {
+      isSimulation = !isSimulation;
+      renderAll();
+    }
+
+    function onSimSliderChange(val) {
+      simMinutes = Number(val);
+      renderAll();
+    }
+
+    function setSimMinutes(mins) {
+      simMinutes = mins;
+      isSimulation = true;
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderWidget();
+      renderCompanionSection();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      renderAll();
+      setInterval(() => {
+        if (!isSimulation) renderAll();
+      }, 15000);
+    });
+  </script>
+</body>
+</html>
